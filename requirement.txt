@@ -1,0 +1,536 @@
+ Why is reason why think like 20 years experience and also flutter developer? I want more accurate more modern responsive and with little bit animation. 
+ of perfect application for today generation
+I want to build production ready  application with Flutter and Supabase:
+	For Supabase, give me all the scripts and whatever needed so those I can execute in Supabase,
+	Also give me everything, the script also embedded in the code itself, so that I can execute those in a database, Supabase.
+	Use best design system and best coding practices, production level code, and security should be there. In the Supabase, I want a row level security.
+	My application should work in both Android and iOS, including dark mode and light mode theme.
+	Use beautiful loaders and progress bar wherever required and also use beautiful icons.
+	I want my application should still support Android 8 and onwards.
+	
+🚍 College Bus Tracking System – Complete Project Document
+________________________________________
+📌 1. PRODUCT REQUIREMENTS (PRD)
+1.1 Objective
+Develop a mobile-only application (Flutter) for Android and iOS that enables:
+•	Real-time tracking of college buses
+•	Role-based system (Admin, Driver, Student)
+•	Communication between stakeholders
+________________________________________
+1.2 User Roles
+Admin
+•	Manage buses, routes, drivers
+•	Assign schedules
+•	Monitor all buses live
+•	Send messages
+Driver
+•	Operate assigned bus
+•	Share live location
+•	View assigned route
+•	Receive messages
+Student
+•	View assigned bus
+•	Track live location
+•	Receive notifications
+________________________________________
+1.3 Core Features
+Authentication
+•	Email/password login
+•	Role-based redirection
+________________________________________
+Bus & Route Management (Admin)
+•	Create/edit/delete routes
+•	Add bus details
+•	Assign:
+o	Driver → Bus → Route → Time
+________________________________________
+Live Tracking
+•	Driver shares GPS
+•	Students see real-time movement
+•	Admin monitors all buses
+________________________________________
+Messaging
+•	Admin → Driver (direct)
+•	Admin → All (broadcast)
+________________________________________
+Notifications
+•	Bus arrival alerts
+•	Delay notifications
+•	Admin announcements
+________________________________________
+Trip Management (Driver)
+•	Start trip
+•	End trip
+•	Active trip tracking
+________________________________________
+Student Dashboard
+•	Assigned bus details
+•	Live tracking
+•	Route & stops
+________________________________________
+1.4 Advanced Features (Optional)
+•	ETA calculation
+•	Geofencing alerts
+•	Trip history
+•	Offline handling
+________________________________________
+1.5 Constraints
+•	Mobile-only (no web panel)
+•	Must support low-end devices
+•	Handle poor network
+________________________________________
+1.6 Success Criteria
+•	<5s tracking delay
+•	Smooth with 100+ users
+•	Reliable background tracking
+________________________________________
+⚙️ 2. FEATURE SPECIFICATION
+2.1 Role-Based Navigation
+•	After login → fetch role → route to dashboard
+________________________________________
+2.2 Live Tracking
+Driver
+•	Sends GPS every 5–10 sec
+•	Works in background
+•	Stops after trip ends
+Student
+•	Subscribes to assigned bus
+•	Updates map in real-time
+Admin
+•	Views all buses on map
+________________________________________
+2.3 Route Management
+•	Admin creates routes with stops (lat/lng + name)
+________________________________________
+2.4 Assignment Logic
+•	Driver + Bus + Route + Schedule
+•	Only one active assignment per driver
+________________________________________
+2.5 Messaging
+•	Broadcast + Direct
+•	Stored and delivered in real-time
+•	Push notifications triggered
+________________________________________
+2.6 Notifications
+Triggered when:
+•	Bus near stop
+•	Admin sends message
+•	Trip starts/ends
+________________________________________
+2.7 Trip Lifecycle
+States:
+•	Not Started
+•	Active
+•	Completed
+Flow:
+Start → Tracking ON
+End → Tracking OFF
+________________________________________
+2.8 Data Visibility
+•	Admin → full access
+•	Driver → own data
+•	Student → assigned data only
+________________________________________
+2.9 Error Handling
+•	No GPS → alert
+•	No internet → retry
+•	Invalid assignment → block
+________________________________________
+2.10 Performance Rules
+•	Limit GPS frequency
+•	Realtime only for active data
+•	Avoid unnecessary refresh
+________________________________________
+🏗️ 3. TECHNICAL ARCHITECTURE
+3.1 Tech Stack
+•	Flutter (mobile app)
+•	Supabase (backend)
+•	OpenStreetMap (OSM) via flutter_osm_plugin
+•	Firebase Cloud Messaging (notifications)
+________________________________________
+3.2 App Architecture
+lib/
+│── core/
+│── shared/
+│── features/
+│   ├── auth/
+│   ├── admin/
+│   ├── driver/
+│   ├── student/
+│── models/
+│── services/
+│── providers/
+│── routes/
+│── main.dart
+________________________________________
+3.3 State Management
+•	Riverpod
+________________________________________
+🗄️ 3.4 DATABASE SCHEMA (UPDATED)
+users
+•	id (UUID)
+•	email
+•	role (admin, driver, student)
+•	created_at
+________________________________________
+driver_profiles (Admin-Controlled)
+•	id
+•	user_id (FK)
+•	full_name
+•	phone_number
+•	license_number (optional)
+•	status
+________________________________________
+student_profiles
+•	id
+•	user_id (FK)
+•	usn_id (required, unique)
+•	full_name (optional)
+•	assigned_route_id (optional)
+________________________________________
+buses
+•	id
+•	bus_number
+•	capacity
+________________________________________
+routes
+•	id
+•	name
+________________________________________
+stops
+•	id
+•	route_id
+•	latitude
+•	longitude
+•	stop_name
+________________________________________
+assignments
+•	id
+•	driver_id
+•	bus_id
+•	route_id
+•	schedule_time
+•	is_active
+________________________________________
+live_locations
+•	id
+•	driver_id
+•	latitude
+•	longitude
+•	timestamp
+________________________________________
+messages
+•	id
+•	sender_id
+•	receiver_id (nullable for broadcast)
+•	content
+•	created_at
+________________________________________
+🔐 3.5 SECURITY (RLS RULES)
+Driver Profiles
+•	Admin → full access
+•	Driver → own data only
+•	Student → no access
+________________________________________
+Student Profiles
+•	Admin → full access
+•	Student → own access
+•	Driver → no access
+________________________________________
+Assignments
+•	Admin → full access
+•	Driver → own assignment
+•	Student → assigned route only
+________________________________________
+📡 3.6 REALTIME SYSTEM
+•	Use Supabase Realtime
+•	Subscribe to:
+o	live_locations
+o	messages
+________________________________________
+📍 3.7 BACKGROUND LOCATION
+Driver app:
+•	Runs in background
+•	Sends periodic GPS
+•	Stops after trip ends
+________________________________________
+🔔 3.8 NOTIFICATIONS
+Use FCM for:
+•	Alerts
+•	Messages
+•	Bus arrival notifications
+________________________________________
+🔧 3.9 SERVICES LAYER
+•	AuthService
+•	LocationService
+•	AssignmentService
+•	MessagingService
+________________________________________
+🧭 3.10 NAVIGATION
+•	go_router
+•	Role-based route guards
+________________________________________
+📦 3.11 REQUIRED FLUTTER PACKAGES
+•	flutter_riverpod
+•	go_router
+•	flutter_osm_plugin
+•	geolocator
+•	flutter_background_service
+•	firebase_messaging
+•	flutter_local_notifications
+•	dio
+•	freezed
+________________________________________
+⚡ 3.12 PERFORMANCE
+•	Throttle GPS updates
+•	Use filtered realtime subscriptions
+•	Index DB queries
+________________________________________
+📱 3.13 DEPLOYMENT
+•	Android min SDK: 26 (Android 8.0)
+•	iOS: 12+
+________________________________________
+🤖 3.14 LLM CODE GENERATION INSTRUCTIONS
+•	Follow clean architecture
+•	Separate UI, logic, data
+•	Use repository pattern
+•	Write reusable widgets
+•	Ensure null safety
+•	Optimize performance
+•	Implement role-based access control
+•	Use modular feature-based structure
+________________________________________
+🧠 FINAL NOTE
+This document is structured for:
+•	Clear product understanding
+•	Precise feature behavior
+•	Direct code generation compatibility
+You can now:
+1.	Feed entire doc to LLM → generate full project
+2.	Feed sections → build modules step-by-step
+
+
+
+
+
+
+
+
+
+
+
+🗄️ Supabase SQL + RLS Script
+-- =========================
+-- 1. EXTENSIONS
+-- =========================
+create extension if not exists "uuid-ossp";
+-- =========================
+-- 2. USERS TABLE
+-- =========================
+create table public.users (
+id uuid primary key references auth.users(id) on delete cascade,
+email text unique not null,
+role text check (role in ('admin','driver','student')) not null,
+created_at timestamp default now()
+);
+-- =========================
+-- 3. DRIVER PROFILES (PII)
+-- =========================
+create table public.driver_profiles (
+id uuid primary key default uuid_generate_v4(),
+user_id uuid references public.users(id) on delete cascade,
+full_name text,
+phone_number text,
+license_number text,
+status text default 'active',
+created_at timestamp default now()
+);
+-- =========================
+-- 4. STUDENT PROFILES
+-- =========================
+create table public.student_profiles (
+id uuid primary key default uuid_generate_v4(),
+user_id uuid references public.users(id) on delete cascade,
+usn_id text unique not null,
+full_name text,
+assigned_route_id uuid,
+created_at timestamp default now()
+);
+-- =========================
+-- 5. BUSES
+-- =========================
+create table public.buses (
+id uuid primary key default uuid_generate_v4(),
+bus_number text not null,
+capacity int
+);
+-- =========================
+-- 6. ROUTES
+-- =========================
+create table public.routes (
+id uuid primary key default uuid_generate_v4(),
+name text not null
+);
+-- =========================
+-- 7. STOPS
+-- =========================
+create table public.stops (
+id uuid primary key default uuid_generate_v4(),
+route_id uuid references public.routes(id) on delete cascade,
+latitude double precision,
+longitude double precision,
+stop_name text
+);
+-- =========================
+-- 8. ASSIGNMENTS
+-- =========================
+create table public.assignments (
+id uuid primary key default uuid_generate_v4(),
+driver_id uuid references public.users(id),
+bus_id uuid references public.buses(id),
+route_id uuid references public.routes(id),
+schedule_time timestamp,
+is_active boolean default true
+);
+-- =========================
+-- 9. LIVE LOCATIONS
+-- =========================
+create table public.live_locations (
+id uuid primary key default uuid_generate_v4(),
+driver_id uuid references public.users(id),
+latitude double precision,
+longitude double precision,
+timestamp timestamp default now()
+);
+-- =========================
+-- 10. MESSAGES
+-- =========================
+create table public.messages (
+id uuid primary key default uuid_generate_v4(),
+sender_id uuid references public.users(id),
+receiver_id uuid references public.users(id),
+content text,
+created_at timestamp default now()
+);
+-- =========================
+-- ENABLE ROW LEVEL SECURITY
+-- =========================
+alter table public.users enable row level security;
+alter table public.driver_profiles enable row level security;
+alter table public.student_profiles enable row level security;
+alter table public.assignments enable row level security;
+alter table public.live_locations enable row level security;
+alter table public.messages enable row level security;
+-- =========================
+-- HELPER FUNCTION
+-- =========================
+create or replace function public.get_user_role(uid uuid)
+returns text
+language sql
+stable
+as $$
+select role from public.users where id = uid;
+$$;
+-- =========================
+-- USERS POLICIES
+-- =========================
+create policy "Users can read own data"
+on public.users
+for select
+using (auth.uid() = id);
+-- =========================
+-- DRIVER PROFILES POLICIES
+-- =========================
+create policy "Admin full access driver profiles"
+on public.driver_profiles
+for all
+using (public.get_user_role(auth.uid()) = 'admin');
+create policy "Driver read own profile"
+on public.driver_profiles
+for select
+using (user_id = auth.uid());
+-- =========================
+-- STUDENT PROFILES POLICIES
+-- =========================
+create policy "Admin full access student profiles"
+on public.student_profiles
+for all
+using (public.get_user_role(auth.uid()) = 'admin');
+create policy "Student access own profile"
+on public.student_profiles
+for all
+using (user_id = auth.uid());
+-- =========================
+-- ASSIGNMENTS POLICIES
+-- =========================
+create policy "Admin full access assignments"
+on public.assignments
+for all
+using (public.get_user_role(auth.uid()) = 'admin');
+create policy "Driver read own assignment"
+on public.assignments
+for select
+using (driver_id = auth.uid());
+create policy "Student read assigned route"
+on public.assignments
+for select
+using (
+route_id in (
+select assigned_route_id
+from public.student_profiles
+where user_id = auth.uid()
+)
+);
+-- =========================
+-- LIVE LOCATION POLICIES
+-- =========================
+create policy "Driver insert location"
+on public.live_locations
+for insert
+with check (driver_id = auth.uid());
+create policy "Driver read own location"
+on public.live_locations
+for select
+using (driver_id = auth.uid());
+create policy "Admin read all locations"
+on public.live_locations
+for select
+using (public.get_user_role(auth.uid()) = 'admin');
+create policy "Student read assigned bus location"
+on public.live_locations
+for select
+using (
+driver_id in (
+select driver_id from public.assignments
+where route_id in (
+select assigned_route_id
+from public.student_profiles
+where user_id = auth.uid()
+)
+)
+);
+-- =========================
+-- MESSAGES POLICIES
+-- =========================
+create policy "Users read own messages"
+on public.messages
+for select
+using (
+receiver_id = auth.uid()
+or sender_id = auth.uid()
+);
+create policy "Admin send messages"
+on public.messages
+for insert
+with check (public.get_user_role(auth.uid()) = 'admin');
+create policy "Driver send messages"
+on public.messages
+for insert
+with check (public.get_user_role(auth.uid()) = 'driver');
+-- =========================
+-- INDEXES (PERFORMANCE)
+-- =========================
+create index idx_live_locations_driver on public.live_locations(driver_id);
+create index idx_assignments_driver on public.assignments(driver_id);
+create index idx_student_route on public.student_profiles(assigned_route_id);
+
