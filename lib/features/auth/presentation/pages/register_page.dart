@@ -171,7 +171,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
                         size: 20,
                       ),
                       onPressed: () =>
@@ -220,9 +222,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   child: OutlinedButton.icon(
                     onPressed: _loginWithGoogle,
                     icon: Image.network(
-                      'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_\"G\"_Logo.svg',
+                      'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_"G"_Logo.svg',
                       height: 24,
-                      errorBuilder: (context, _, __) => const Icon(Icons.g_mobiledata, size: 24),
+                      errorBuilder: (context, _, __) =>
+                          const Icon(Icons.g_mobiledata, size: 24),
                     ),
                     label: const Text('Sign up with Google'),
                     style: OutlinedButton.styleFrom(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../providers/auth_provider.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -20,9 +19,10 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   void _handleNavigation() async {
-    // The Splash page is now purely visual.
-    // GoRouter in app_router.dart handles the automatic logic 
-    // to jump to Login or the Dashboard once the auth state is ready.
+    await Future.delayed(const Duration(seconds: 2));
+    if (mounted) {
+      context.go('/student');
+    }
   }
 
   @override

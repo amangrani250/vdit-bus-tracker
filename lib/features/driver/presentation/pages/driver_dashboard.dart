@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 import '../../../../providers/auth_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -14,6 +16,21 @@ class DriverDashboard extends ConsumerStatefulWidget {
 
 class _DriverDashboardState extends ConsumerState<DriverDashboard> {
   bool _isTripActive = false;
+  late MapController _mapController;
+  final GeoPoint _initialPosition =
+      GeoPoint(latitude: 12.9716, longitude: 77.5946);
+
+  @override
+  void initState() {
+    super.initState();
+    _mapController = MapController(initPosition: _initialPosition);
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
 
   void _toggleTrip() {
     setState(() {
@@ -37,9 +54,9 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
         title: const Text('Driver Dashboard'),
         actions: [
           IconButton(
-            icon: const Icon(Iconsax.user),
+            icon: const Icon(Iconsax.home),
             onPressed: () {
-              ref.read(authServiceProvider).signOut();
+              context.go('/student');
             },
           ),
         ],
@@ -100,6 +117,44 @@ class _DriverDashboardState extends ConsumerState<DriverDashboard> {
               ),
             ),
             const SizedBox(height: 24),
+
+            // Live Map tracking
+            if (_isTripActive) ...[
+              Text(
+                'Live Tracking',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                height: 300,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: OSMFlutter(
+                    controller: _mapController,
+                    osmOption: const OSMOption(
+                      userTrackingOption: UserTrackingOption(
+                        enableTracking: true,
+                        unFollowUser: false,
+                      ),
+                      zoomOption: ZoomOption(
+                        initZoom: 15,
+                        minZoomLevel: 3,
+                        maxZoomLevel: 19,
+                        stepZoom: 1.0,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
 
             // Route Info
             Text(

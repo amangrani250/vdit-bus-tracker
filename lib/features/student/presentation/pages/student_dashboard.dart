@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../../providers/auth_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/animations/fade_animation.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -76,16 +76,46 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final userProfile = ref.watch(userProfileProvider).value;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Campus Bus'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Iconsax.setting_2),
             onPressed: () {
-              ref.read(authServiceProvider).signOut();
+              // Show Role Selection Dialog
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Switch Role (Demo)'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: const Icon(Iconsax.user),
+                        title: const Text('Student View'),
+                        onTap: () => context.pop(),
+                      ),
+                      ListTile(
+                        leading: const Icon(Iconsax.bus4),
+                        title: const Text('Driver Mode'),
+                        onTap: () {
+                          context.pop();
+                          context.push('/driver');
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Iconsax.setting_5),
+                        title: const Text('Admin Console'),
+                        onTap: () {
+                          context.pop();
+                          context.push('/admin');
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
         ],
@@ -95,33 +125,16 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
           // Native Map temporarily disabled to prevent Buffer crashes on 60/120Hz devices
           _shouldShowMap
               ? Positioned.fill(
-                  child: Container(
-                    color: AppColors.lightBackground.withOpacity(0.5),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.map_outlined,
-                            size: 80,
-                            color: AppColors.primary.withOpacity(0.2),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Map Rendering Paused',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.lightTextSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Optimizing for high-refresh rate displays...',
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: OSMFlutter(
+                    controller: _mapController,
+                    osmOption: _mapOptions,
+                    onMapIsReady: (isReady) {
+                      if (isReady) {
+                        setState(() {
+                          _isMapReady = true;
+                        });
+                      }
+                    },
                   ),
                 )
               : Container(
@@ -144,7 +157,8 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(
                     children: [
-                      const Icon(Icons.directions_bus, color: AppColors.primary),
+                      const Icon(Icons.directions_bus,
+                          color: AppColors.primary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -246,7 +260,12 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                     PrimaryButton(
                       text: 'Track Live Location',
                       icon: Icons.location_on,
-                      onPressed: () {},
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Locating nearest bus...')),
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -7,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/animations/fade_animation.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -144,7 +143,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
                         size: 20,
                       ),
                       onPressed: () =>
